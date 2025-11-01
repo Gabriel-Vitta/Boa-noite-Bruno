@@ -6,7 +6,7 @@ data = {
     'name': 'John Doe',
     'ssn': '111-11-1111',
     'address': '123 Fake Street',
-    'profession': 'youtuber 99',
+    'profession': 'youtuber',
     'sex': 'M',
     'mail': 'doe@fake.domain.com'
 }

@@ -186,11 +186,38 @@ class Database:
         self.data[self.pk] = data
         pk2 = self.pk
         self.pk += 1
-        print("Dados inseridos com sucesso!")
         return pk2
     
     def retrieve(self, query):
-        """Recupera uma entrada apagada (na lixeira)."""
+        """Recupera uma entrada do banco de dados.
+
+        Parameters:
+        query (str): A query que deve ser buscada, seguindo o padrão abaixo.
+
+        '<op> <conditions>'
+        'op' pode ser 'and', 'or' ou 'not'
+        '<conditions>' seguem o padrão <field>=<value>
+
+        Por exemplo, uma busca por nome 'das cruzes' ou email 'gmail' seria:
+        'or;name="das cruzes";email="gmail"'
+
+        Neste caso podemos ter o campo 'pk' (primary key) também. Neste caso
+        temos a seguinte query: 'and;pk=7'
+
+        Os operadores 'and' e 'or' podem ter qualquer número de argumentos
+        enquanto o operador 'not' pode ter somente um argumento.
+
+        Returns:
+        dict or None: O dicionário com os dados encontrados no formato abaixo.
+        {
+        pk1: {"name": "...", "ssn": "...", ...},
+        pk2: {"name": "...", "ssn": "...", ...},
+        ...
+        }
+
+        Se nenhuma entrada foi encontra, o método deve retornar um dicionário
+        vazio. Se houve um erro durante a execução, o método deve retornar None.
+        """
         if not isinstance(query, str) or ";" not in query:
             return None
 
@@ -206,7 +233,6 @@ class Database:
 
         results = {}
 
-        # Busca apenas na lixeira
         for pk, item in self.lixeira.items():
             match = False
 
@@ -262,11 +288,6 @@ class Database:
 
             if match:
                 results[pk] = item
-
-        if results:
-            print(f"{len(results)} registro(s) recuperado(s) da lixeira.")
-        else:
-            print("Nenhum registro encontrado na lixeira.")
 
         return results
             
@@ -324,7 +345,6 @@ class Database:
 
         self.data[pk] = data
 
-        print("Dados atualizados com sucesso!")
         return pk
 
     def delete(self, pk):
@@ -349,7 +369,6 @@ class Database:
         
         self.lixeira[pk] = self.data[pk]
         del self.data[pk]      
-        print("Dados apagados com sucesso!")              
         return True       
     
     
