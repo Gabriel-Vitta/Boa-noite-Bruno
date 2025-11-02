@@ -2,25 +2,42 @@ import database
 
 db = database.Database()
 
-data = {
-    'name': 'John Doe',
-    'ssn': '111-11-1111',
-    'address': '123 Fake Street',
-    'profession': 'youtuber',
-    'sex': 'M',
-    'mail': 'doe@fake.domain.com'
-}
+exemplos = [
+    {
+        "name": "John Doe",
+        "ssn": "123-45-6794",
+        "address": "123 Fake Street",
+        "profession": "Youtuber",
+        "sex": "M",
+        "mail": "john.doe@example.com"
+    },
+    {
+        "name": "Jane Smith",
+        "ssn": "987-65-4321",
+        "address": "456 Main Avenue",
+        "profession": "Designer",
+        "sex": "F",
+        "mail": "jane.smith@example.com"
+    },
+    {
+        "name": "Carlos Souza",
+        "ssn": "111-22-3333",
+        "address": "789 Rua Central",
+        "profession": "Programador",
+        "sex": "M",
+        "mail": "carlos.souza@dominio.com"
+    }
+]
 
-pk = db.create(data)
-print(f"Registro criado com PK: {pk}")
+# Inserção automática
+for data in exemplos:
+    pk = db.create(data)
+    if pk is not None:
+        print(f"Inserção bem-sucedida! PK={pk}, Nome={data['name']}")
+    else:
+        print(f"Falha na inserção para {data['name']}")
 
-
-# ---------- DELETE ----------
-db.delete(pk)
-print("Registro deletado.")
-
-# ---------- RETRIEVE ----------
-result = db.retrieve(f'and;pk={pk}')
-print("Retrieve por PK:", result)
-
-
+# Exibe os dados inseridos
+print("\n=== Dados no banco ===")
+for pk, entry in db.data.items():
+    print(f"PK={pk}: {entry}")

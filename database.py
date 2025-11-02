@@ -4,13 +4,29 @@ class Database:
         """       
         self.data = {}
         self.pk = 1
-        self.lixeira = {}
 
     def valida_Entrada(self, campo):
         #Função para verificar se todos os caracteres são válidos
-        char_validos = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖÙÚÛÜÝàáâãäåæçèéêëìíîïðñòóôõöùúûüýÿ "
-        if any(c not in char_validos for c in campo):
-            return False   
+        char_validos = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" \
+        "abcdefghijklmnopqrstuvwxyz" \
+        "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖÙÚÛÜÝ" \
+        "àáâãäåæçèéêëìíîïðñòóôõöùúûüýÿ" \
+        " .'-"
+        for char in campo:
+            if char not in char_validos:
+                return False
+        return True
+    
+    def endereco_valido(self, campo):
+        #Função para verificar se todos os caracteres são válidos
+        char_validos = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" \
+        "abcdefghijklmnopqrstuvwxyz" \
+        "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖÙÚÛÜÝ" \
+        "àáâãäåæçèéêëìíîïðñòóôõöùúûüýÿ 1234567890 " \
+        "-_"
+        for char in campo:
+            if char not in char_validos:
+                return False   
         return True
     
     def verifica_Nome(self, nome):
@@ -18,7 +34,9 @@ class Database:
         if type(nome) != str:
             return False
         
-        if len(nome) == 0 or len(nome) > 32 or len(nome.strip()) == 0:
+        nome = nome.strip()
+
+        if nome == '' or len(nome) > 32:
             return False
         
         if not self.valida_Entrada(nome):
@@ -32,7 +50,16 @@ class Database:
         if type(ssn) != str:
             return False
         
-        if not (ssn[:3].isdigit() and ssn[4:6].isdigit() and ssn[7:].isdigit()):
+        ssn = ssn.strip()
+
+        # Verifica o formato XXX-XX-XXXX
+        if len(ssn) != 11:
+            return False
+
+        if not (ssn[:3].isdigit() and ssn[4:6].isdigit() and ssn[7:11].isdigit()):
+            return False
+
+        if ssn[3] != '-' or ssn[6] != '-':
             return False
         
         return True
@@ -43,40 +70,31 @@ class Database:
         #- Se possui os valores da rua e do número
         #- E se os valores estão no formato correto
 
-        if type(address) != str or len(address) == 0 or len(address) > 64 or len(address.strip()) == 0:
+        if type(address) != str:
+            return False
+        
+        address = address.strip()
+
+        if  address == '' or len(address) > 64:
             return False
         
         #Divisão entre número e endereço, VERIFICAR SE O TRATAMENTO DE MAIS NÚMEROS NO MEIO DA STRING ESTÁ FUNCIONANDO, como por exemplo, '123 Rua 5 de Outubro'
-        address_dividido = address.split()
-        numero = None
-        rua = []
-
-        for i, p in enumerate(address_dividido):
-            if p.isdigit() and (i == 0 or i == len(address_dividido) - 1):
-                numero = p
-            else:
-                rua.append(p)
-
-        if numero is None:
-            for p in address_dividido:
-                if p.isdigit():
-                    numero = p
-                    break 
-
-        if not rua or numero is None or not numero.isdigit():
-            return False
-
-        if not all(self.valida_Entrada(p) for p in rua):
-            return False
-
+        for char in address:
+            if ord(char) < 32: 
+                return False
         return True
 
     def verifica_Profession(self, profession):
         #Verificações semelhantes com o que foi feito no nome
-        if len(profession) == 0 or len(profession) > 16 or len(profession.strip()) == 0:
+        if type(profession) != str:
             return False
         
-        if not self.valida_Entrada(profession):
+        profession = profession.strip()
+
+        if profession == '' or len(profession) > 16:
+            return False
+        
+        if not self.endereco_valido(profession):
             return False
 
         return True
@@ -86,10 +104,14 @@ class Database:
         if type(sex) != str:
             return False
 
-        if sex not in ['M', 'F', 'm', 'f']:
+        sex = sex.strip()
+        if len(sex) != 1:
+             return False
+        
+        if sex.upper() not in ['M', 'F']:
             return False
         
-        return True
+        return sex
 
     def verifica_Mail(self, mail):
         #Verifica se o email possui um formato adequado
@@ -100,20 +122,51 @@ class Database:
         if type(mail) != str:
             return False
 
-        p = mail.find('@')
-        if len(mail) == 0 or len(mail) > 32 or p == -1 or p == 0 or p == len(mail) - 1 or '.' not in mail[p + 1:] or mail[p + 1:].startswith('.') or mail[p + 1:].endswith('.'):
+        mail = mail.strip()
+
+        if mail == '' or len(mail) > 32:
             return False
 
-        if ' ' in mail:
+        at_count = 0
+        at_index = -1
+        for i in range(len(mail)):
+            if mail[i] == '@':
+                at_count += 1
+                at_index = i
+        
+        if at_count != 1:
             return False
 
-        nome, dominio = mail.split('@')
+        if at_index == 0 or at_index == len(mail) - 1:
+            return False
+        
+        local_part = mail[:at_index]
+        domain_part = mail[at_index + 1:]
 
-        # Divide o domínio em partes (ex: gmail . com)
-        for part in dominio.split('.'):
-            if not part.isalnum():  # Verifica se é alfanumérico
-                return False
+        if '.' not in domain_part:
+            return False
+        
+        if local_part == '' or domain_part == '':
+            return False
 
+        # Validar caracteres permitidos no email inteiro
+        caracteres_validos = "abcdefghijklmnopqrstuvwxyz" \
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ" \
+        "0123456789" \
+        "._%-"
+        for c in mail:
+            if c not in caracteres_validos:
+                if c != '@':
+                    return False
+
+        last_dot_index = -1
+        for i in range(len(domain_part)):
+            if domain_part[i] == '.':
+                last_dot_index = i
+        
+        if last_dot_index == len(domain_part) - 1:
+             return False
+        
         return True
     
     def create(self, data):
@@ -148,46 +201,95 @@ class Database:
             
         return None
         """
-    
-        if data is None:
+        if type(data) != dict:
             return None
         
         campos_obrigatorios = ['name', 'ssn', 'address', 'profession', 'sex', 'mail']
             
         for campos in campos_obrigatorios:
-            if not data.get(campos):
+            if campos not in data or data[campos] is None:
                 return None
-                
-        nome = data.get('name')
-        ssn = data.get('ssn')
-        address = data.get('address')
-        profession = data.get('profession')
-        sex = data.get('sex')
-        mail = data.get('mail')
+            if type(data[campos]) != str:
+                return None
+            if data[campos].strip() == '':
+                return None
 
-        if not self.verifica_Nome(nome):
+        if not self.verifica_Nome(data["name"]):
             return None
         
-        if not self.verifica_Ssn(ssn):
+        if not self.verifica_Ssn(data["ssn"]):
             return None
         
-        if not self.verifica_Address(address):
+        if not self.verifica_Address(data["address"]):
             return None
         
-        if not self.verifica_Profession(profession):
+        if not self.verifica_Profession(data["profession"]):
             return None
         
-        if not self.verifica_Sex(sex):
+        if not self.verifica_Sex(data["sex"]):
             return None
         
-        if not self.verifica_Mail(mail):
+        if not self.verifica_Mail(data["mail"]):
             return None
         
-        self.data[self.pk] = data
-        pk2 = self.pk
+        # Verifica se SSN já existe (acho que não precisa mas tá ai)
+        ssn_limpo = data["ssn"].strip()
+        for existing_data in self.data.values():
+            if existing_data["ssn"] == ssn_limpo:
+                return None
+            
+        pk_ant = self.pk
+        self.data[pk_ant] = {
+            "name": data["name"].strip(),
+            "ssn": ssn_limpo,
+            "address": data["address"].strip(),
+            "profession": data["profession"].strip(), 
+            "sex": data["sex"].strip().upper(), 
+            "mail": data["mail"].strip()
+        }
         self.pk += 1
-        return pk2
-    
+        return pk_ant
+        
+    def verifica_condicao(self, entry, pk, condicao):
+        if type(condicao) != str:
+            return False
+            
+        parts = condicao.split('=', 1)
+        if len(parts) != 2:
+            return False
+            
+        campo = parts[0].strip()
+        valor = parts[1].strip()
+        
+        # Remove aspas se presentes (simples ou duplas)
+        if len(valor) > 1 and ((valor[0] == '"' and valor[-1] == '"') or (valor[0] == "'" and valor[-1] == "'")):
+            valor = valor[1:-1]
+        
+        # Conversão manual para minúsculo
+        def to_lower_manual(s):
+            lower_s = ''
+            for char in s:
+                if char >= 'A' and char <= 'Z':
+                    lower_s += chr(ord(char) + 32)
+                else:
+                    lower_s += char
+            return lower_s
+        
+        if campo == "pk":
+            return str(pk) == valor
+        
+        elif campo in entry:
+            if campo in ["ssn", "sex"]:
+                return entry[campo] == valor
+            
+            else:
+                entry_lower = to_lower_manual(entry[campo])
+                search_lower = to_lower_manual(valor)
+
+                return entry_lower == search_lower 
+
+        return False
+        
     def retrieve(self, query):
         """Recupera uma entrada do banco de dados.
 
@@ -218,76 +320,49 @@ class Database:
         Se nenhuma entrada foi encontra, o método deve retornar um dicionário
         vazio. Se houve um erro durante a execução, o método deve retornar None.
         """
-        if not isinstance(query, str) or ";" not in query:
+
+        if type(query) != str:
             return None
 
-        parts = [p.strip() for p in query.split(";") if p.strip()]
-        if len(parts) < 2:
-            return None
+        parts = [p.strip() for p in query.split(";")]
+        if len(parts) < 1:
+            return {}
 
         op = parts[0].lower()
         conditions = parts[1:]
 
         if op not in ["and", "or", "not"]:
             return None
-
+        
+        # Valida número de condições para 'not'
+        if op == 'not' and len(conditions) != 1:
+            return None
+        
+        # Se 'and' ou 'or' sem condições, retorna {}
+        if op in ['and', 'or'] and len(conditions) == 0:
+            return {}
+        
         results = {}
 
-        for pk, item in self.lixeira.items():
+        for pk, entry in self.data.items():
             match = False
 
             if op == "and":
                 match = True
                 for condition in conditions:
-                    if "=" not in condition:
-                        return None
-                    campo, value = condition.split("=", 1)
-                    campo = campo.strip().lower()
-                    value = value.strip().strip('"').strip("'")
-
-                    if campo == "pk":
-                        if str(pk).lower() != value.lower():
-                            match = False
-                            break
-                    elif campo in item:
-                        if str(item[campo]).strip().lower() != value.lower():
-                            match = False
-                            break
-                    else:
+                    if not self.verifica_condicao(entry, pk, condition):
                         match = False
                         break
-
             elif op == "or":
                 for condition in conditions:
-                    if "=" not in condition:
-                        return None
-                    campo, value = condition.split("=", 1)
-                    campo = campo.strip().lower()
-                    value = value.strip().strip('"').strip("'")
-
-                    if campo == "pk" and str(pk).lower() == value.lower():
+                    if self.verifica_condicao(entry, pk, condition):
                         match = True
                         break
-                    elif campo in item and str(item[campo]).strip().lower() == value.lower():
-                        match = True
-                        break
-
             elif op == "not":
-                if len(conditions) != 1 or "=" not in conditions[0]:
-                    return None
-                campo, value = conditions[0].split("=", 1)
-                campo = campo.strip().lower()
-                value = value.strip().strip('"').strip("'")
-
-                if campo == "pk":
-                    match = str(pk).lower() != value.lower()
-                elif campo in item:
-                    match = str(item[campo]).strip().lower() != value.lower()
-                else:
-                    match = True
-
+                match = not self.verifica_condicao(entry, pk, conditions[0])
+                
             if match:
-                results[pk] = item
+                results[pk] = entry.copy()
 
         return results
             
@@ -306,44 +381,52 @@ class Database:
                      alterações tenham sido feitas com sucesso, None caso
                      contrário.
         """
-        if not pk in self.data:
+        if type(pk) != int or pk not in self.data:
+            return None
+        
+        if type(data) != dict:
             return None
 
-        if data is None:
-            return None
+        data_modificada = self.data[pk].copy()
 
-        campos_obrigatorios = ['name', 'ssn', 'address', 'profession', 'sex', 'mail']
+        campos_obrigatorios = ["name", "ssn", "address", "profession", "sex", "mail"]
 
-        for campos in campos_obrigatorios:
-            if not data.get(campos):
+        for campos, valor in data.items():    
+            if campos in campos_obrigatorios and valor is not None and type(valor) == str:
+                data_modificada[campos] = valor
+
+        if not self.verifica_Nome(data_modificada["name"]):
                 return None
-
-        nome = data.get('name')
-        ssn = data.get('ssn')
-        address = data.get('address')
-        profession = data.get('profession')
-        sex = data.get('sex')
-        mail = data.get('mail')
-
-        if not self.verifica_Nome(nome):
+            
+        if not self.verifica_Ssn(data_modificada["ssn"]):
+            return None
+        
+        if not self.verifica_Address(data_modificada["address"]):
+            return None
+        
+        if not self.verifica_Profession(data_modificada["profession"]):
+            return None
+        
+        if not self.verifica_Sex(data_modificada["sex"]):
+            return None
+        
+        if not self.verifica_Mail(data_modificada["mail"]):
             return None
 
-        if not self.verifica_Ssn(ssn):
-            return None
-
-        if not self.verifica_Address(address):
-            return None
-
-        if not self.verifica_Profession(profession):
-            return None
-
-        if not self.verifica_Sex(sex):
-            return None
-
-        if not self.verifica_Mail(mail):
-            return None
-
-        self.data[pk] = data
+        ssn_limpo = data_modificada["ssn"].strip()
+        for existing_pk, existing_data in self.data.items():
+            if existing_pk != pk and existing_data["ssn"] == ssn_limpo:
+                return None
+            
+        self.data[pk] = {
+            "name": data_modificada["name"].strip(),
+            "ssn": ssn_limpo,
+            "address": data_modificada["address"].strip(),
+            "profession": data_modificada["profession"].strip(), # Alterado
+            # Garante que o sexo é armazenado como M ou F maiúsculo (conforme a validação)
+            "sex": data_modificada["sex"].strip().upper(), 
+            "mail": data_modificada["mail"].strip()
+        }
 
         return pk
 
@@ -357,18 +440,11 @@ class Database:
         bool ou None: True caso a chave tenha sido apagada, False caso a chave
                       não exista ou None caso algum erro ocorra.
         """
-
-        if not self.data:
-            return None
-
-        if not isinstance(pk, int):
+        if type(pk) != int:
             return None
         
-        if pk not in self.data:
-            return False
-        
-        self.lixeira[pk] = self.data[pk]
-        del self.data[pk]      
-        return True       
-    
+        if pk in self.data:
+            del self.data[pk]      
+            return True       
+        return False
     
