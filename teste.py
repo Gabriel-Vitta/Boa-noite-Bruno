@@ -1,43 +1,32 @@
-import database
+import Bruno_Tenha_Piedade
 
-db = database.Database()
+db = Bruno_Tenha_Piedade.Database()
 
-exemplos = [
-    {
-        "name": "John Doe",
-        "ssn": "123-45-6794",
-        "address": "123 Fake Street",
-        "profession": "Youtuber",
-        "sex": "M",
-        "mail": "john.doe@example.com"
-    },
-    {
-        "name": "Jane Smith",
-        "ssn": "987-65-4321",
-        "address": "456 Main Avenue",
-        "profession": "Designer",
-        "sex": "F",
-        "mail": "jane.smith@example.com"
-    },
-    {
-        "name": "Carlos Souza",
-        "ssn": "111-22-3333",
-        "address": "789 Rua Central",
-        "profession": "Programador",
-        "sex": "M",
-        "mail": "carlos.souza@dominio.com"
-    }
-]
 
-# Inserção automática
-for data in exemplos:
-    pk = db.create(data)
-    if pk is not None:
-        print(f"Inserção bem-sucedida! PK={pk}, Nome={data['name']}")
-    else:
-        print(f"Falha na inserção para {data['name']}")
+# ===================================================
+# ============ EXEMPLO DE USO ======================
+# ===================================================
 
-# Exibe os dados inseridos
-print("\n=== Dados no banco ===")
-for pk, entry in db.data.items():
-    print(f"PK={pk}: {entry}")
+r1 = db.create({
+    "Nome": "   João   da Silva  ",
+    "CPF": "12345678909",
+    "mail": "Joao.Silva@Email.com",
+    "Endereço": "Rua das Flores 123",
+    "Profissão": "Desenvolvedor",
+    "Sexo": "Masculino"
+})
+print("Criado:", r1)
+
+# Buscar (case-insensitive)
+print("Busca:", db.retrieve("mail", "joao.silva@email.com"))
+
+# Atualizar
+if r1 != None:
+    atualizado = db.update(r1["pk"], {"email": "novo@email.com"})
+    print("Atualizado:", atualizado)
+
+# Excluir
+removido = db.delete(r1["pk"])
+print("Removido:", removido)
+
+print("Todos:", db.all())

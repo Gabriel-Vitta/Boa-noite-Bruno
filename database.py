@@ -5,29 +5,6 @@ class Database:
         self.data = {}
         self.pk = 1
 
-    def valida_Entrada(self, campo):
-        #Função para verificar se todos os caracteres são válidos
-        char_validos = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" \
-        "abcdefghijklmnopqrstuvwxyz" \
-        "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖÙÚÛÜÝ" \
-        "àáâãäåæçèéêëìíîïðñòóôõöùúûüýÿ" \
-        " .'-"
-        for char in campo:
-            if char not in char_validos:
-                return False
-        return True
-    
-    def endereco_valido(self, campo):
-        #Função para verificar se todos os caracteres são válidos
-        char_validos = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" \
-        "abcdefghijklmnopqrstuvwxyz" \
-        "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖÙÚÛÜÝ" \
-        "àáâãäåæçèéêëìíîïðñòóôõöùúûüýÿ 1234567890 " \
-        "-_"
-        for char in campo:
-            if char not in char_validos:
-                return False   
-        return True
     
     def verifica_Nome(self, nome):
         #Verifica o conteudo do nome, se está vazio, se é composto apenas por espaços e se respeita o limite de caracteres
@@ -39,8 +16,9 @@ class Database:
         if nome == '' or len(nome) > 32:
             return False
         
-        if not self.valida_Entrada(nome):
-            return False
+        for char in nome:
+            if not (char.isalpha() or char in " -'"):
+                return False
         
         return True
     
